@@ -50,6 +50,18 @@ describe("POST /links", () => {
     expect(res.body.error).toContain("slug");
   });
 
+  it.each(["healthz", "links"])("rejects the reserved slug %s", async (slug) => {
+    const res = await request(app).post("/links").send({ url: "https://example.com", slug });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain("reserved");
+  });
+
+  it("accepts a slug that only contains a reserved word", async () => {
+    const res = await request(app).post("/links").send({ url: "https://example.com", slug: "links-2" });
+    expect(res.status).toBe(201);
+    expect(res.body.slug).toBe("links-2");
+  });
+
   it("rejects a duplicate slug", async () => {
     await request(app).post("/links").send({ url: "https://example.com", slug: "docs" });
     const res = await request(app).post("/links").send({ url: "https://example.org", slug: "docs" });
