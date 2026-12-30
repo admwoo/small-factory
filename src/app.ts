@@ -4,6 +4,10 @@ import { indexHtml } from "./ui";
 
 const SLUG_PATTERN = /^[a-z0-9-]{1,32}$/;
 
+// The first path segment of every fixed route in createApp(). Update this when
+// adding a route, so custom slugs can't collide with it.
+const RESERVED_SLUGS = new Set(["healthz", "links"]);
+
 function isHttpUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
@@ -34,6 +38,10 @@ export function createApp() {
     }
     if (slug !== undefined && (typeof slug !== "string" || !SLUG_PATTERN.test(slug))) {
       res.status(400).json({ error: "slug must be 1-32 characters of a-z, 0-9, or -" });
+      return;
+    }
+    if (slug !== undefined && RESERVED_SLUGS.has(slug)) {
+      res.status(400).json({ error: `slug is reserved: ${slug}` });
       return;
     }
 
